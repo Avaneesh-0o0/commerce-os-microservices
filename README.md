@@ -1,97 +1,135 @@
-# E-Commerce Microservices Architecture
+# Enterprise E-Commerce Microservices Platform
 
 **Author**: Avaneesh Malviya
 
-This repository contains a comprehensive **Java Spring Boot Microservices** backend for an enterprise-level e-commerce platform, along with its companion cross-platform mobile & web client (`commerce_os`). 
+This repository contains a production-ready **Java Spring Boot Microservices** backend for a highly scalable, distributed e-commerce platform. It also includes a companion cross-platform mobile and web client (**CommerceOS**) built with Flutter.
 
-This project demonstrates expertise in distributed systems, backend scalability, synchronous and asynchronous communication, and robust infrastructure using the Spring ecosystem.
-
----
-
-## 🏛️ Backend Architecture Overview
-
-The backend is structured using a robust microservices pattern, designed for high availability, fault tolerance, and independent scalability.
-
-### Core Infrastructure Services
-1. **Eureka Server (`eureka`)**: Service Registry and Discovery. Allows all microservices to dynamically discover and communicate with each other without hardcoded IP addresses.
-2. **Config Server (`configserver`)**: Centralized configuration management using Spring Cloud Config. Fetches environment-specific configurations dynamically.
-3. **API Gateway (`gateway`)**: The single entry point for all client requests. Handles routing, load balancing, cross-origin resource sharing (CORS), and authentication filtering.
-
-### Business Microservices
-1. **User Service (`user`)**: Manages user profiles, authentication, authorization (via Keycloak/JWT), and customer metadata.
-2. **Product Service (`product`)**: Manages the product catalog, inventory tracking, categories, and product details.
-3. **Order Service (`order`)**: Handles the order lifecycle, cart management, pricing calculations, and transaction processing.
-4. **Notification Service (`notification`)**: An asynchronous, event-driven service (listening to Kafka/RabbitMQ topics) to dispatch emails, SMS, and in-app alerts for order updates and user events.
+This project showcases advanced backend engineering, distributed systems design, synchronous and asynchronous communication, event-driven architecture, and robust DevOps practices using the Spring Cloud ecosystem.
 
 ---
 
-## 🚀 Tech Stack (Backend)
+## 🏛️ Comprehensive Architecture Overview
 
-- **Language**: Java 17+
-- **Framework**: Spring Boot 3.x
-- **Microservices Ecosystem**: Spring Cloud (Eureka, Config, Gateway, OpenFeign)
-- **Database**:
-  - PostgreSQL / MySQL (Relational data for Orders, Users)
-  - MongoDB (NoSQL for flexible Product catalog)
-- **Message Broker**: Apache Kafka (for asynchronous, event-driven communication between Order, Product, and Notification services)
-- **Security**: OAuth2.0 / JWT Authentication (integrated with Keycloak)
-- **Resilience**: Resilience4j (Circuit Breakers, Retry, Rate Limiting)
-- **Observability**: Micrometer, Zipkin, and ELK Stack for distributed tracing and centralized logging.
-- **Containerization**: Docker & Docker Compose (`deploy` directory)
+The system is built on a **Domain-Driven Design (DDD)** and **Microservices Architecture**. It separates business domains into independent services that scale autonomously, ensuring fault tolerance and high availability.
 
----
+### Architecture Diagram Flow
+```text
+[ CommerceOS Flutter App ]  -->  [ API Gateway (Spring Cloud Gateway) ]
+                                      |
+                                      +--> [ User Service ]       (PostgreSQL)
+                                      |
+                                      +--> [ Product Service ]    (MongoDB)
+                                      |
+                                      +--> [ Order Service ]      (PostgreSQL)
+                                                |
+                                          (Kafka Event Bus)
+                                                |
+                                                v
+                                        [ Notification Service ]  (MongoDB/PostgreSQL)
 
-## 🔌 API Communication & Data Flow
-
-1. **Synchronous Communication**: Services communicate via REST APIs using **Spring Cloud OpenFeign**. For example, the Order Service fetches real-time product prices from the Product Service.
-2. **Asynchronous Communication**: Event-driven patterns using **Apache Kafka**. When an order is placed, an `OrderPlacedEvent` is published. The Notification Service consumes this event and asynchronously sends a confirmation email, decoupling it from the main request thread.
-3. **Client Interactions**: The `commerce_os` Flutter application calls the API Gateway, which validates the JWT token and routes the request to the appropriate downstream microservice.
-
----
-
-## 💻 Running the Application
-
-### 1. Infrastructure Services
-Navigate to the `deploy` directory and start the core infrastructure components (Databases, Kafka, Keycloak) using Docker Compose:
-```bash
-docker-compose up -d
-```
-
-### 2. Spring Boot Services
-Services must be started in a specific order to ensure proper registration:
-1. Start **Config Server**
-2. Start **Eureka Server**
-3. Start **Microservices** (`user`, `product`, `order`, `notification`)
-4. Start **API Gateway**
-
-*Note: You can run them via your IDE (IntelliJ/Eclipse) or using Maven/Gradle from the CLI (`mvn spring-boot:run`).*
-
-### 3. Client Application (Flutter)
-The frontend application is located in the `commerce_os` directory.
-```bash
-cd commerce_os
-flutter pub get
-flutter run
+================ Infrastructure Layer ================
+[ Eureka Discovery Server ]  <-- (Service Registration) --> All Microservices
+[ Spring Cloud Config Server ] <-- (Centralized Config) --> All Microservices
+[ Keycloak ]                 <-- (Identity Provider)  --> API Gateway / User Service
 ```
 
 ---
 
-## 📂 Repository Structure
+## 🧩 Backend Components & Microservices Breakdown
 
-```
-d:\ecom-microservices
-├── configserver/         # Centralized Config Service
-├── eureka/               # Service Registry (Eureka)
-├── gateway/              # Spring Cloud API Gateway
-├── user/                 # User & Authentication Service
-├── product/              # Product & Inventory Service
-├── order/                # Order Processing Service
-├── notification/         # Event-driven Notification Service
-├── commerce_os/          # Flutter Frontend Dashboard & App
-├── deploy/               # Docker Compose files & infrastructure setup
-├── logs/                 # Centralized logs directory
-└── README.md             # Project documentation (You are here)
-```
+### 1. Core Infrastructure Services
+These services form the backbone of the distributed architecture, handling traffic, configuration, and service discovery.
+
+- **API Gateway (`gateway`)**: Built with **Spring Cloud Gateway**. Acts as the single entry point for all clients. It handles routing, load balancing, CORS, and token validation. It protects internal microservices from direct exposure to the internet.
+- **Service Registry (`eureka`)**: Built with **Netflix Eureka**. Every microservice dynamically registers itself here upon startup. This allows services to communicate using logical names (e.g., `http://product-service`) rather than hardcoded IP addresses.
+- **Config Server (`configserver`)**: Built with **Spring Cloud Config**. Centralizes application configurations (`application.yml`) across all microservices. It dynamically serves environment-specific variables, eliminating the need to rebuild services when configurations change.
+
+### 2. Business Microservices
+Independent deployable units managing distinct e-commerce domains.
+
+- **User Service (`user`)**: 
+  - **Responsibilities**: Manages customer profiles, addresses, and user-specific metadata.
+  - **Security**: Integrates with Keycloak (OAuth2.0/OIDC) for Identity and Access Management. Issues and validates JWTs.
+  - **Database**: **PostgreSQL** (ACID compliance ensures strict data integrity for user records).
+
+- **Product Service (`product`)**:
+  - **Responsibilities**: Manages the product catalog, inventory tracking, categories, variations, and search.
+  - **Database**: **MongoDB**. Selected for its flexible schema, allowing diverse product attributes and rapid read operations for catalog browsing.
+
+- **Order Service (`order`)**:
+  - **Responsibilities**: The heart of the e-commerce flow. Handles cart management, checkout logic, price calculations, and transaction states (Pending, Paid, Shipped).
+  - **Communication**: Synchronously calls the Product Service via **OpenFeign** to verify inventory and real-time pricing before confirming an order.
+  - **Database**: **PostgreSQL** (Crucial for transactional consistency during checkout).
+
+- **Notification Service (`notification`)**:
+  - **Responsibilities**: Dispatches emails, SMS, and push notifications to users.
+  - **Architecture**: Purely event-driven. It does not expose REST APIs to the frontend. Instead, it listens to Kafka topics for system events.
 
 ---
-*Developed by Avaneesh Malviya for showcasing robust Java backend microservices engineering.*
+
+## ⚡ Event-Driven Architecture (Apache Kafka)
+
+To ensure the Order Service isn't blocked by slow third-party email providers, the system utilizes an **Event-Driven Architecture** via Apache Kafka.
+
+1. **Order Placed**: When a user successfully checks out, the Order Service commits the transaction to PostgreSQL.
+2. **Event Publishing**: The Order Service publishes an `OrderPlacedEvent` to a Kafka topic (e.g., `order-events-topic`).
+3. **Asynchronous Consumption**: The Notification Service acts as a Kafka consumer. It picks up the event and processes the email dispatch in the background, ensuring high throughput and zero latency impact on the user's checkout experience.
+
+---
+
+## 🛡️ Resilience & Fault Tolerance
+
+In distributed systems, network failures and service downtime are inevitable. This project implements **Resilience4j** to handle failures gracefully:
+- **Circuit Breaker**: Prevents cascading failures. If the Product Service is down, the Order Service's circuit breaker opens, returning a fallback response instead of hanging and exhausting thread pools.
+- **Retry Mechanism**: Automatically retries transient network failures.
+- **Rate Limiting**: Protects the API Gateway from DDoS attacks and abusive scraping.
+
+---
+
+## 🔐 Security
+
+- **Identity Provider**: **Keycloak**.
+- **Mechanism**: OAuth 2.0 with JSON Web Tokens (JWT).
+- **Flow**: The client authenticates via Keycloak to receive a JWT. The API Gateway intercepts incoming requests, validates the JWT signature, and passes the claims (e.g., User ID, Roles) downstream to the microservices via HTTP Headers.
+
+---
+
+## 📱 Frontend Overview (CommerceOS)
+
+While the backend drives the logic, the platform features a visually stunning, cyberpunk-themed **Flutter Application** located in the `commerce_os/` directory.
+
+- **Tech Stack**: Flutter 3.19+, Riverpod (State Management), GoRouter (Navigation), Dio (Networking).
+- **Architecture**: Domain-Driven Design (DDD) complementing the backend structure.
+- **Features**: Features a deep dark theme, neon glassmorphism accents, and fluid 60FPS animations. It consumes the API Gateway, maintaining access tokens securely via `flutter_secure_storage`.
+
+---
+
+## 🛠️ Deployment & DevOps
+
+The `deploy/` folder contains infrastructure as code (IaC) to spin up the required databases and brokers locally.
+
+### Tech Stack:
+- **Docker & Docker Compose**: Containerizes databases (Postgres, Mongo), message brokers (Kafka, Zookeeper), and IAM (Keycloak).
+- **Observability**: Ready for Zipkin (Distributed Tracing) and Prometheus/Grafana integration for monitoring JVM metrics and latency.
+
+### How to Run Locally:
+
+1. **Spin up Infrastructure**:
+   ```bash
+   cd deploy/docker
+   docker-compose -f docker-compose-infra.yml up -d
+   ```
+2. **Start Spring Boot Services** (in order):
+   - `configserver` (Wait to initialize)
+   - `eureka` (Wait to initialize)
+   - `user`, `product`, `order`, `notification`
+   - `gateway`
+3. **Run the Frontend Client**:
+   ```bash
+   cd commerce_os
+   flutter pub get
+   flutter run
+   ```
+
+---
+*Developed by Avaneesh Malviya to demonstrate expertise in Java, Spring Boot, Microservices, and Distributed Systems engineering.*
