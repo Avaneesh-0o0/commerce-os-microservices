@@ -1,22 +1,67 @@
-# Ignore all .env files everywhere
-deploy/docker/.env
+# Java and Spring Boot
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+*.log
+*.zip
+*.tar.gz
+*.rar
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+.gradle
+**/build/
+!src/**/build/
+# Ignore Gradle GUI config
+gradle-app.setting
+!gradle-wrapper.jar
+.gradletasknamecache
+
+# IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+
+# Envs and Secrets
 **/.env
+*.key
+*.p8
+*.jks
+*.keystore
 
-.data
-
-# Ignore all logs directories
+# Logs
 logs/
 **/logs/
+.data/
+**/data/
+deploy/docker/.env
 
-# Ignore Git attributes files
-.gitattributes
-**/.gitattributes
-
-# Node.js specific (if using Node)
-node_modules/
-dist/
-build/
-
-# OS-specific
+# Mac / Windows
 .DS_Store
 Thumbs.db
+
+# Node.js
+node_modules/
+dist/
+
+# Git
+.gitattributes
+**/.gitattributes

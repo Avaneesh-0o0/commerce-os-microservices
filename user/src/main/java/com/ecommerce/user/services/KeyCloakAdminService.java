@@ -148,4 +148,44 @@ public class KeyCloakAdminService {
             );
         }
     }
+    public Map<String, Object> login(String email, String password) {
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+        params.add("client_id", clientId);
+        params.add("username", email);
+        params.add("password", password);
+        params.add("grant_type", "password");
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+        HttpEntity<MultiValueMap<String, String>> entity =
+                new HttpEntity<>(params, headers);
+
+        String url = keycloakServerUrl + "/realms/" + realm + "/protocol/openid-connect/token";
+        try {
+            ResponseEntity<Map> response = restTemplate.postForEntity(url, entity, Map.class);
+            return response.getBody();
+        } catch (Exception e) {
+            throw new RuntimeException("Login failed: " + e.getMessage());
+        }
+    }
+
+    public Map<String, Object> refreshToken(String refreshToken) {
+        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+        params.add("client_id", clientId);
+        params.add("refresh_token", refreshToken);
+        params.add("grant_type", "refresh_token");
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+        HttpEntity<MultiValueMap<String, String>> entity =
+                new HttpEntity<>(params, headers);
+
+        String url = keycloakServerUrl + "/realms/" + realm + "/protocol/openid-connect/token";
+        try {
+            ResponseEntity<Map> response = restTemplate.postForEntity(url, entity, Map.class);
+            return response.getBody();
+        } catch (Exception e) {
+            throw new RuntimeException("Token refresh failed: " + e.getMessage());
+        }
+    }
 }

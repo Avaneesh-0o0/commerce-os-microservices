@@ -1,78 +1,97 @@
-This is the Official repository of **Spring Boot Microservices Professional eCommerce Masterclass** on Udemy
+# E-Commerce Microservices Architecture
 
-# The Ultimate Java and Spring Boot Mastery
+**Author**: Avaneesh Malviya
 
-Welcome to your one-stop-shop for mastering Java and Spring Boot! This repository offers a comprehensive learning experience with high-quality resources and community support. Dive into over 23+ hours of premium content, with everything you need to excel at Java and Spring Boot development.
+This repository contains a comprehensive **Java Spring Boot Microservices** backend for an enterprise-level e-commerce platform, along with its companion cross-platform mobile & web client (`commerce_os`). 
 
-## 🎓 Learning Roadmap
+This project demonstrates expertise in distributed systems, backend scalability, synchronous and asynchronous communication, and robust infrastructure using the Spring ecosystem.
 
-Most of the courses below are available in **Udemy For Business**, so if you have subscription - you can get FREE access.
-Here’s a structured path to enhance your skills with detailed courses available:
+---
 
-1. **[Spring Boot Full Stack By Building Complex Projects Step by Step](https://link.embarkx.com/spring-boot) (80+ Hours of Content)**
-2. **[Master Spring Boot Microservices](https://link.embarkx.com/microservices) (50+ Hours of Content)**
-3. **[Learn Java with 60+ Hours of Content](http://link.embarkx.com/java) (60+ Hours of Content)**
-4. **[Master Spring Security with React JS + OAuth2](https://link.embarkx.com/spring-security) (34+ Hours of Content)**
-5. **[Master IntelliJ IDEA](http://link.embarkx.com/intellij) (3+ Hours of Content)**
+## 🏛️ Backend Architecture Overview
 
+The backend is structured using a robust microservices pattern, designed for high availability, fault tolerance, and independent scalability.
 
-## 🌟 With All Our Courses You Gain Access To
+### Core Infrastructure Services
+1. **Eureka Server (`eureka`)**: Service Registry and Discovery. Allows all microservices to dynamically discover and communicate with each other without hardcoded IP addresses.
+2. **Config Server (`configserver`)**: Centralized configuration management using Spring Cloud Config. Fetches environment-specific configurations dynamically.
+3. **API Gateway (`gateway`)**: The single entry point for all client requests. Handles routing, load balancing, cross-origin resource sharing (CORS), and authentication filtering.
 
-- 📝 **Notes:** Detailed and downloadable notes to accompany each lesson.
-- 💻 **Source Code:** Full access to the source code used in the tutorials.
-- 🤔 **Doubt Solving:** Responsive instructor and community support.
-- 🎥 **High-Quality HD Videos:** Easy to understand, high-definition video tutorials.
-- 🔄 **Free Lifetime Updates:** Continuous updates to course content at no extra cost.
+### Business Microservices
+1. **User Service (`user`)**: Manages user profiles, authentication, authorization (via Keycloak/JWT), and customer metadata.
+2. **Product Service (`product`)**: Manages the product catalog, inventory tracking, categories, and product details.
+3. **Order Service (`order`)**: Handles the order lifecycle, cart management, pricing calculations, and transaction processing.
+4. **Notification Service (`notification`)**: An asynchronous, event-driven service (listening to Kafka/RabbitMQ topics) to dispatch emails, SMS, and in-app alerts for order updates and user events.
 
-## 📚 Why Choose This Mastery Series?
+---
 
-With this series, you're not just learning; you're preparing to dominate the field of Java and Spring Boot development. Our structured learning path ensures that you build your skills progressively, with each course designed to build on the knowledge gained from the previous one.
+## 🚀 Tech Stack (Backend)
 
-### Join Us Now!
+- **Language**: Java 17+
+- **Framework**: Spring Boot 3.x
+- **Microservices Ecosystem**: Spring Cloud (Eureka, Config, Gateway, OpenFeign)
+- **Database**:
+  - PostgreSQL / MySQL (Relational data for Orders, Users)
+  - MongoDB (NoSQL for flexible Product catalog)
+- **Message Broker**: Apache Kafka (for asynchronous, event-driven communication between Order, Product, and Notification services)
+- **Security**: OAuth2.0 / JWT Authentication (integrated with Keycloak)
+- **Resilience**: Resilience4j (Circuit Breakers, Retry, Rate Limiting)
+- **Observability**: Micrometer, Zipkin, and ELK Stack for distributed tracing and centralized logging.
+- **Containerization**: Docker & Docker Compose (`deploy` directory)
 
-Start your journey today to become a master at Java and Spring Boot. Our community and expert instructors are here to support your learning every step of the way. **Enroll and start building your future, today!**
+---
 
+## 🔌 API Communication & Data Flow
 
+1. **Synchronous Communication**: Services communicate via REST APIs using **Spring Cloud OpenFeign**. For example, the Order Service fetches real-time product prices from the Product Service.
+2. **Asynchronous Communication**: Event-driven patterns using **Apache Kafka**. When an order is placed, an `OrderPlacedEvent` is published. The Notification Service consumes this event and asynchronously sends a confirmation email, decoupling it from the main request thread.
+3. **Client Interactions**: The `commerce_os` Flutter application calls the API Gateway, which validates the JWT token and routes the request to the appropriate downstream microservice.
 
+---
 
+## 💻 Running the Application
 
-# Usage Policy for Course Materials
+### 1. Infrastructure Services
+Navigate to the `deploy` directory and start the core infrastructure components (Databases, Kafka, Keycloak) using Docker Compose:
+```bash
+docker-compose up -d
+```
 
-## Instructor Information
+### 2. Spring Boot Services
+Services must be started in a specific order to ensure proper registration:
+1. Start **Config Server**
+2. Start **Eureka Server**
+3. Start **Microservices** (`user`, `product`, `order`, `notification`)
+4. Start **API Gateway**
 
-**Instructor:** Faisal Memon  
-**Company:** [EmbarkX.com](http://www.embarkx.com)
+*Note: You can run them via your IDE (IntelliJ/Eclipse) or using Maven/Gradle from the CLI (`mvn spring-boot:run`).*
 
-## Policy Overview
+### 3. Client Application (Flutter)
+The frontend application is located in the `commerce_os` directory.
+```bash
+cd commerce_os
+flutter pub get
+flutter run
+```
 
-This document outlines the guidelines and restrictions concerning the use of course materials provided by EmbarkX, including but not limited to PDF presentations, code samples, and video tutorials.
+---
 
-### 1. Personal Use Only
+## 📂 Repository Structure
 
-The materials provided in this course are intended for **your personal use only**. They are to be used solely for the purpose of learning and completing this course.
+```
+d:\ecom-microservices
+├── configserver/         # Centralized Config Service
+├── eureka/               # Service Registry (Eureka)
+├── gateway/              # Spring Cloud API Gateway
+├── user/                 # User & Authentication Service
+├── product/              # Product & Inventory Service
+├── order/                # Order Processing Service
+├── notification/         # Event-driven Notification Service
+├── commerce_os/          # Flutter Frontend Dashboard & App
+├── deploy/               # Docker Compose files & infrastructure setup
+├── logs/                 # Centralized logs directory
+└── README.md             # Project documentation (You are here)
+```
 
-### 2. No Unauthorized Sharing or Distribution
-
-You are **not permitted** to share, distribute, or publicly post any course materials on any websites, social media platforms, or other public forums without prior written consent from the instructor.
-
-### 3. Intellectual Property
-
-All course materials are protected by copyright laws and are the intellectual property of Faisal Memon and EmbarkX. Unauthorized use, reproduction, or distribution of these materials is **strictly prohibited**.
-
-### 4. Reporting Violations
-
-If you become aware of any unauthorized sharing or distribution of course materials, please report it immediately to [embarkxofficial@gmail.com](mailto:embarkxofficial@gmail.com).
-
-### 5. Legal Action
-
-We reserve the right to take legal action against individuals or entities found to be violating this usage policy.
-
-## Thank You
-
-Thank you for respecting these guidelines and helping us maintain the integrity of our course materials.
-
-## Contact Information
-
-- **Email:** [embarkxofficial@gmail.com](mailto:embarkxofficial@gmail.com)
-- **Website:** [www.embarkx.com](http://www.embarkx.com)
-
+---
+*Developed by Avaneesh Malviya for showcasing robust Java backend microservices engineering.*

@@ -12,8 +12,12 @@ import org.springframework.security.oauth2.server.resource.authentication.Reacti
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 
+import org.springframework.http.HttpMethod;
 import java.util.List;
+
 import java.util.Map;
 
 @Configuration
@@ -21,10 +25,16 @@ import java.util.Map;
 public class SecurityConfig {
 
     @Bean
+    public ReactiveJwtDecoder jwtDecoder() {
+        return NimbusReactiveJwtDecoder.withJwkSetUri("http://localhost:8443/realms/ecom-app/protocol/openid-connect/certs").build();
+    }
+
+    @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchange -> exchange
+                        .pathMatchers(HttpMethod.POST, "/api/users").permitAll()
 //                        .pathMatchers("/api/products/**").hasRole("PRODUCT")
 //                        .pathMatchers("/api/orders/**").hasRole("ORDER")
 //                        .pathMatchers("/api/users/**").hasRole("USER")

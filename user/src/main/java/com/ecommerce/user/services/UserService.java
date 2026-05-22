@@ -1,15 +1,15 @@
 package com.ecommerce.user.services;
 
-import com.ecommerce.user.dto.AddressDTO;
-import com.ecommerce.user.dto.UserRequest;
-import com.ecommerce.user.dto.UserResponse;
+import com.ecommerce.user.dto.*;
 import com.ecommerce.user.models.Address;
 import com.ecommerce.user.models.User;
+import com.ecommerce.user.models.UserRole;
 import com.ecommerce.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -18,6 +18,57 @@ import java.util.stream.Collectors;
 public class UserService {
     private final UserRepository userRepository;
     private final KeyCloakAdminService keyCloakAdminService;
+
+    public AuthResponse login(AuthRequest authRequest) {
+        Map<String, Object> tokenResponse = keyCloakAdminService.login(authRequest.getEmail(), authRequest.getPassword());
+        
+        String accessToken = (String) tokenResponse.get("access_token");
+        String refreshToken = (String) tokenResponse.get("refresh_token");
+        
+        // Find user in DB to get role
+        User user = userRepository.findByEmail(authRequest.getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found in database"));
+
+        return AuthResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .role(user.getRole().name().toLowerCase())
+                .build();
+    }
+
+    public AuthResponse register(RegisterRequest registerRequest) {
+        // Convert RegisterRequest to UserRequest
+        UserRequest userRequest = new UserRequest();
+        userRequest.setEmail(registerRequest.getEmail());
+        userRequest.setPassword(registerRequest.getPassword());
+        userRequest.setUsername(registerRequest.getEmail()); // Use email as username
+        
+        String[] nameParts = registerRequest.getName().split(" ", 2);
+        userRequest.setFirstName(nameParts[0]);
+        userRequest.setLastName(nameParts.length > 1 ? nameParts[1] : "");
+
+        // Create user
+        addUser(userRequest);
+
+        // Immediate login
+        return login(new AuthRequest(registerRequest.getEmail(), registerRequest.getPassword()));
+    }
+
+    public AuthResponse refresh(String refreshToken) {
+        Map<String, Object> tokenResponse = keyCloakAdminService.refreshToken(refreshToken);
+        
+        String accessToken = (String) tokenResponse.get("access_token");
+        String newRefreshToken = (String) tokenResponse.get("refresh_token");
+        
+        // We don't necessarily need the role here as the frontend might just want the new tokens,
+        // but for completeness, we could return it if we had the user context.
+        // However, the Flutter app's refreshToken implementation usually just expects tokens.
+        
+        return AuthResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(newRefreshToken)
+                .build();
+    }
 //    private List<User> userList = new ArrayList<>();
 //    private Long nextId = 1L;
 

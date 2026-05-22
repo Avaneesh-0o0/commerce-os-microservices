@@ -240,7 +240,7 @@ services:
     restart: on-failure
 
   notification-service:
-    #    build: ../../order
+    build: ../../notification
     image: dcode007/notification-service
     container_name: notification-service
     #    mem_limit: 700m
@@ -249,6 +249,7 @@ services:
     depends_on:
       - mongo
       - rabbitmq
+      - kafka
       - eureka
       - keycloak
       - config-server
