@@ -1,0 +1,76 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+.cache
+.project
+.classpath
+.settings/
+*.iml
+*.suo
+*.user
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/app/build/
+build/
+lib/generated_plugin_registrant.dart
+
+# iOS
+**/ios/Flutter/App.framework
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/app.flx
+**/ios/Flutter/app.zip
+**/ios/Flutter/flutter_assets/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/ServiceDefinitions.json
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/ios/Runner.xcworkspace/
+**/ios/Pods/
+**/ios/.symlinks/
+
+# Android
+**/android/app/src/main/java/io/flutter/plugins/
+**/android/app/src/profile/
+**/android/app/src/release/
+.gradle/
+**/android/local.properties
+**/android/key.properties
+*.jks
+*.keystore
+
+# Coverage
+coverage/
+
+# Symbols
+*.dSYM/
+*.lib
+*.a
+*.obj
+
+# Windows
+windows/flutter/ephemeral/
+windows/flutter/ephemeral/generated_config.cmake
+
+# Exceptions to above rules.
+!/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
+
+# Environments and Secrets
+.env
+*.key
+*.p8
