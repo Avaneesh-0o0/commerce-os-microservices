@@ -65,3 +65,8 @@ dist/
 # Git
 .gitattributes
 **/.gitattributes
+
+# Unrelated project docs
+commerceos_flutter_project_master_spec.md
+INTERVIEW_PREP.md
+*.postman_collection.json
